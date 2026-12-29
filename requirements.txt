@@ -1,5 +1,5 @@
 asgiref==3.13.0
-Django==5.2.18
-sqlparse==0.6.0
+Django==5.2.20
+sqlparse==0.6.1
 markdown-it-py==4.2.0
 mdurl==0.1.2
