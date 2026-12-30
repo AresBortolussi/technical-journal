@@ -1,50 +1,57 @@
 # Technical Journal
 
-Portale editoriale per pubblicare note di progettazione, analisi e decisioni tecniche. Evoluzione del vecchio esercizio Django: bozze private, pubblicazione programmata, ricerca, filtro per argomento, paginazione e feed RSS. La redazione avviene tramite Django Admin con autenticazione e protezione CSRF; i lettori non hanno endpoint di scrittura.
+Un sito Django per pubblicare note tecniche e tenere traccia delle decisioni di progetto: che cosa è stato deciso, quale condizione farebbe cambiare idea e com'è andata a finire.
 
-## Avvio locale
+> **In English:** a Django publishing site for engineering notes and a decision log. Each decision records what would change it and, later, how it turned out.
 
-Python 3.12+, Django 5.2 LTS. Non contiene database o account precompilati.
+## Funzioni
+
+- **Note:** bozze private, pubblicazione programmata, Markdown con indice, tabelle e codice, anteprima prima di pubblicare.
+- **Lettura:** ricerca, filtro per argomento, feed RSS, tempo di lettura e tema notturno. Il testo si legge anche senza JavaScript.
+- **Decisioni:** conclusione, condizione che la cambierebbe e data di riesame. A ogni riesame si aggiungono esito, osservazione e fonte.
+- **Sicurezza:** si scrive solo dall'area di amministrazione. L'HTML nelle note e le immagini esterne sono disattivati.
+
+## Avvio
+
+Servono Python 3.12 o successivo. Il sito usa Django 5.2 LTS e SQLite.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 export DJANGO_SECRET_KEY="$(.venv/bin/python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+export DJANGO_DEBUG=1
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py createsuperuser
 .venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
 
-Aprire `/admin/` per creare note. Una nota è pubblica solo se lo stato è `published` e la data di pubblicazione è già trascorsa. Le bozze e le note future sono escluse da ricerca, dettaglio e RSS. Le note già salvate conservano il formato testo. Per una nuova nota,
-la redazione può scegliere Markdown per usare titoli, liste, link, tabelle
-e blocchi di codice. Il renderer disattiva l’HTML incorporato e le immagini
-esterne. Dopo aver salvato, il link **Apri anteprima della nota salvata**
-mostra il risultato solo agli utenti con accesso alla nota in redazione.
+Le note si creano su `/admin/`. Una nota è pubblica quando il suo stato è `published` e la data di pubblicazione è passata: bozze e note future non compaiono in ricerca, pagine e RSS.
 
-Le note Markdown generano un indice dai titoli con collegamenti diretti alle
-sezioni. Nella pagina di lettura trovi anche il tempo stimato, il tema notturno
-e la copia dei blocchi di codice sui browser che supportano gli appunti.
-L’indice e il testo sono disponibili anche senza JavaScript.
+Per registrare una decisione, aprire una nota salvata e scegliere **Registra la decisione**. **Apri decisione e riesami** aggiunge gli esiti successivi.
 
-Dopo l’aggiornamento, eseguire `python manage.py migrate` prima di avviare
-il sito. Eseguire anche `python manage.py collectstatic --noinput` quando
-si distribuiscono gli asset tramite un server web.
+## Test
 
-## Verifica
+```bash
+.venv/bin/python manage.py test
+.venv/bin/python manage.py check
+```
 
-Con la chiave d'ambiente impostata: `.venv/bin/python manage.py test` e `.venv/bin/python manage.py check`.
+## Messa in linea
 
-SQLite è adatto a un piccolo sito editoriale. Per una distribuzione Internet occorre un server WSGI, un proxy HTTPS, statici serviti correttamente, `DJANGO_ALLOWED_HOSTS`, `DJANGO_SECURE_COOKIES=1`, backup, monitoraggio e limitazione dei tentativi di accesso a livello di proxy. `runserver` serve solo per lo sviluppo. Nessun CMS di terze parti o caricamento di file utente incluso. I dati del vecchio schema non sono migrati automaticamente.
+`runserver` serve solo per lo sviluppo. In produzione occorrono un server WSGI, un proxy HTTPS che limiti i tentativi di accesso, copie di sicurezza e queste impostazioni:
 
-## Pulizia del repository
+| Variabile | Valore |
+|---|---|
+| `DJANGO_SECRET_KEY` | Una chiave casuale, diversa per ogni installazione. |
+| `DJANGO_ALLOWED_HOSTS` | I domini del sito. |
+| `DJANGO_SECURE_COOKIES` | `1` |
 
-Il nuovo albero non contiene il vecchio SQLite, bytecode o chiavi hardcoded. La cronologia precedente contiene una chiave Django di sviluppo e un database: non considerare quella chiave riutilizzabile e non assumere che la rimozione dal branch corrente cancelli la cronologia. La bonifica storica/creazione di un repository pulito è un passaggio distinto dalla revisione del codice.
+Dopo ogni aggiornamento eseguire `manage.py migrate` e `manage.py collectstatic --noinput`.
 
-## Registro delle decisioni
+## Struttura
 
-Da una nota salvata scegli **Registra la decisione**. Scrivi la conclusione e
-la condizione concreta che la farebbe cambiare. Puoi indicare una data di
-riesame. In **Apri decisione e riesami** registra poi l’esito, l’osservazione che
-lo giustifica, una fonte HTTP/HTTPS e, quando la decisione è superata, una nota
-successiva. La pagina pubblica mostra gli esiti alla data corrente e collega
-soltanto note già pubblicate. In redazione si possono correggere le voci.
+| Cartella | Contenuto |
+|---|---|
+| `journal/` | Impostazioni e indirizzi del sito. |
+| `notes/` | Modelli, pagine, amministrazione, RSS e test. |
+| `templates/notes/` | Pagine HTML. |
