@@ -1,19 +1,16 @@
 # Technical Journal
 
-Un sito Django per pubblicare note tecniche e tenere traccia delle decisioni di progetto: che cosa è stato deciso, quale condizione farebbe cambiare idea e com'è andata a finire.
+Il sito Django dove tengo le note tecniche e, soprattutto, le decisioni: che cosa ho scelto, che cosa mi farebbe cambiare idea e com'è andata a finire.
 
-> **In English:** a Django publishing site for engineering notes and a decision log. Each decision records what would change it and, later, how it turned out.
+*In English: a Django site for engineering notes and design decisions. For each decision you write what would change your mind and, later on, how it turned out.*
 
-## Funzioni
+Le note si scrivono in Markdown, restano in bozza finché vuoi e possono uscire a una data stabilita. Chi legge trova l'indice, la ricerca, gli argomenti, il tema scuro e il feed RSS; il testo si legge anche senza JavaScript. A una nota puoi collegare una decisione con una data in cui riguardarla: quando arriva, aggiungi che cosa è successo e da dove lo sai.
 
-- **Note:** bozze private, pubblicazione programmata, Markdown con indice, tabelle e codice, anteprima prima di pubblicare.
-- **Lettura:** ricerca, filtro per argomento, feed RSS, tempo di lettura e tema notturno. Il testo si legge anche senza JavaScript.
-- **Decisioni:** conclusione, condizione che la cambierebbe e data di riesame. A ogni riesame si aggiungono esito, osservazione e fonte.
-- **Sicurezza:** si scrive solo dall'area di amministrazione. L'HTML nelle note e le immagini esterne sono disattivati.
+Si scrive solo dall'area di amministrazione. L'HTML dentro le note e le immagini prese da altri siti non funzionano, per scelta.
 
 ## Avvio
 
-Servono Python 3.12 o successivo. Il sito usa Django 5.2 LTS e SQLite.
+Serve Python 3.12 o successivo. Sotto ci sono Django 5.2 LTS e SQLite.
 
 ```bash
 python3 -m venv .venv
@@ -25,7 +22,7 @@ export DJANGO_DEBUG=1
 .venv/bin/python manage.py runserver 127.0.0.1:8000
 ```
 
-Le note si creano su `/admin/`. Una nota è pubblica quando il suo stato è `published` e la data di pubblicazione è passata: bozze e note future non compaiono in ricerca, pagine e RSS.
+Le note si scrivono su `/admin/`. Diventano visibili quando lo stato è `published` e la data è passata; prima non compaiono da nessuna parte, nemmeno nella ricerca.
 
 Per registrare una decisione, aprire una nota salvata e scegliere **Registra la decisione**. **Apri decisione e riesami** aggiunge gli esiti successivi.
 
@@ -38,7 +35,7 @@ Per registrare una decisione, aprire una nota salvata e scegliere **Registra la 
 
 ## Messa in linea
 
-`runserver` serve solo per lo sviluppo. In produzione occorrono un server WSGI, un proxy HTTPS che limiti i tentativi di accesso, copie di sicurezza e queste impostazioni:
+`runserver` va bene per provare. Per metterlo in linea servono un server WSGI, un proxy HTTPS che freni i tentativi di accesso, le copie di sicurezza e queste variabili:
 
 | Variabile | Valore |
 |---|---|
