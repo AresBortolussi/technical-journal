@@ -52,3 +52,7 @@ Dopo ogni aggiornamento eseguire `manage.py migrate` e `manage.py collectstatic 
 | `journal/` | Impostazioni e indirizzi del sito. |
 | `notes/` | Modelli, pagine, amministrazione, RSS e test. |
 | `templates/notes/` | Pagine HTML. |
+
+## Licenza
+
+Il codice è qui per essere letto. Per usarlo, copiarlo o partire da qui per altro, [chiedimi prima](LICENSE).
